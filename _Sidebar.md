@@ -16,6 +16,7 @@
   - [Waterfall and range-bar](Examples#waterfall-and-range-bar-charts)
   - [Template](Examples#template-from-a-dictionary)
   - [Equations](Examples#equations)
+  - [Speaker notes](Examples#speaker-notes)
   - [Verify report](Examples#the-verify-report)
-- [Download](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.1)
+- [Download](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.2)
 - [Contribute (pull requests)](https://github.com/TJC-LP/typst/pulls)

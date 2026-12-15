@@ -110,11 +110,36 @@ The examples below show the highlights. Here's what else it supports, no picture
 </details>
 
 <details>
-<summary><b>Links</b> to web pages</summary>
+<summary><b>Links</b> to web pages, and links that jump to another slide</summary>
 
 ```typst
 Order online at #link("https://example.com")[example.com]
+
+= Agenda <agenda>
+
+- #link(<results>)[Results]
+
+#pagebreak()
+
+= Results <results>
+
+#link(<agenda>)[Back to the agenda]
 ```
+
+A link to a label, a location or a page jumps to the slide its target is on. A page that runs over several slides is linked at its first slide.
+
+</details>
+
+<details>
+<summary><b>Dashed and dotted lines</b>, on shapes, lines and table borders</summary>
+
+```typst
+#line(length: 260pt, stroke: (paint: rgb("#1F4E79"), thickness: 2pt, dash: "dashed"))
+#line(length: 260pt, stroke: (paint: rgb("#548235"), thickness: 4pt, cap: "round", dash: (0pt, 8pt)))
+#rect(width: 160pt, height: 90pt, stroke: (paint: rgb("#C55A11"), thickness: 2pt, dash: "dotted"))
+```
+
+Typst's named patterns and your own `(dash, gap, ...)` lengths both carry over, with the line's cap, so round-capped dashes of no length draw dots.
 
 </details>
 
@@ -464,8 +489,8 @@ Typst lists Barlow Condensed under the family "Barlow" at 75% width, so the file
   if label-format != none { fields.insert("lf", label-format) }
   if label-number != none { fields.insert("lnf", label-number) }
   if labels { fields.insert("lfs", 11) }
-  // Pie slices take their colours from `pc`; bar charts read per-point
-  // colours only from the exact-layout options (`ext`).
+  // Pie slices take their colours from `pc`. Bar charts can too; this
+  // helper sends theirs in the exact-layout options (`ext`).
   if point-colors != none and kind == "pie" { fields.insert("pc", point-colors.map(hex).join(",")) }
   if label-color != none { fields.insert("lc", hex(label-color)) }
   if kind not in ("pie",) {
@@ -765,13 +790,13 @@ Charts come out as real PowerPoint charts, with their data inside. Typst has no 
 
 - The label is `pptx:slide:<page>:chart:<index>:<fields>`, where the fields are `key=value` pairs joined by `;`. Escape `;` as `%3B` and `%` as `%25`.
 - The preview must contain at least one image: the chart takes the image's rectangle. Everything inside the preview is left out of the deck.
-- Data: `ct` (`bar`, `line`, `pie`, `waterfall`, `range-bar`), `dir` (`col` or `bar`), `grp` (`clustered`, `stacked`, `percentStacked`), `cats` (categories joined by `|`), `ser` (series joined by `||`, each `name~value~value...`), `sc` (series colours, hex without `#`).
+- Data: `ct` (`bar`, `line`, `pie`, `waterfall`, `range-bar`), `dir` (`col` or `bar`), `grp` (`clustered`, `stacked`, `percentStacked`), `cats` (categories joined by `|`), `ser` (series joined by `||`, each `name~value~value...`), `sc` (series colours, hex without `#`; on a line chart, the line and marker colour).
 - Text: `ttl` (chart title), `xat` and `yat` (axis titles).
 - Data labels: `sdl` (`0` hides them; they show when it's left out), `lp` (`inside`, `outside`, `center`, `inside-base`), `lf` (`value`, `category`, `percent`, `category-percent`, or `none` to hide them; waterfall and range-bar labels always show the value), `lnf` (number format), `lc` (colour), `lfs` (size), `lsk` (points to skip).
 - Value axis: `ymin`, `ymax`, `yint`, `ynf` (number format), `sg` (`0` hides gridlines). Category labels: `tlp` (`next-to`, `high`, `low`, `none`).
-- Legend: `sl` (`0` hides it), `lgp` (`b`, `t`, `l`, `r`, `tr`; waterfall and range-bar charts always put it on the right).
-- Pie slice colours: `pc`.
-- Exact layout, for bar and column charts: `ext`, a JSON object with `plot-area`, `font`, `font-size`, `text-color`, `gap-width`, `overlap`, `frame`, `reverse-categories`, `point-colors` and more. Per-bar colours go in `point-colors`.
+- Legend: `sl` (`0` hides it), `lgp` (`b`, `t`, `l`, `r`, `tr`).
+- Point colours: `pc`, hex colours joined by `,`, one per category (`none` keeps the series colour). A pie colours its slices; a bar or column chart colours its first series' bars. Line, waterfall and range-bar charts ignore it, with a warning.
+- Exact layout: `ext`, a JSON object. Every chart kind takes `plot-area`, `font`, `font-size`, `text-color`, `auto-title` and `frame`, and every chart with axes (all but pie) takes `show-value-axis`. `reverse-categories` works on bar, column, line and waterfall charts; `gap-width` and `series-label-colors` on bar, column, waterfall and range-bar charts. `overlap`, `point-colors` and point labels are for bar and column charts only. An option a chart kind doesn't take is left off, with a warning.
 
 `typst pptx verify` looks for every piece of text the page draws as Typst text. The chart's XML holds the categories, series names and values, but not the axis numbers, so the previews here draw their text inside the SVG picture, which `verify` doesn't read.
 
@@ -781,15 +806,14 @@ Charts come out as real PowerPoint charts, with their data inside. Typst has no 
 
 ## Line and pie charts
 
-A line chart takes one series per line; a pie chart takes one series, with a colour for each slice. PowerPoint draws a line chart's lines in the theme's accent colours, in order, so this slide sits on our template file, whose theme uses the Alder & Anvil palette and fonts (see [Template from a dictionary](#template-from-a-dictionary) for how a deck attaches a template).
+A line chart takes one series per line, each in its own colour; a pie chart takes one series, with a colour for each slice. This slide sits on our template file only for its theme fonts (see [Template from a dictionary](#template-from-a-dictionary) for how a deck attaches a template).
 
 ```typst
 #import "alder.typ": *
 #show: deck
 
-// The deck goes on our template file, for its theme: PowerPoint colours a
-// line chart's lines, and sets these charts' text, from the theme's accent
-// colours and fonts.
+// The deck goes on our template file, for its theme: PowerPoint sets
+// these charts' text in the theme's fonts.
 #metadata(read("assets/alder-template.pptx", encoding: none)) <pptx:template>
 
 #slide-title(kicker: "Charts")[Line and pie charts]
@@ -873,7 +897,7 @@ A waterfall chart shows how a starting value changes step by step. Its label car
 
 ![Waterfall and range-bar charts exported to PDF and PowerPoint](images/charts-waterfall-range.png)
 
-These two chart kinds pick their own value-axis range: `ymin`, `ymax` and `yint` aren't applied to them, so the app that opens the deck chooses the axis. The previews above use the range LibreOffice picked; PowerPoint may pick a different one.
+`ymin`, `ymax` and `yint` set the value axis on these two chart kinds too, so the deck uses the same scale as the PDF.
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 
@@ -892,7 +916,7 @@ or, as here, a Typst dictionary with the slide size, a solid background and each
 - `pptx:art` on a `place`: art the PDF draws but the template already has, which the deck leaves out (`art`)
 
 ```typst
-#import "alder.typ": pal, heading-font, body-font, cond, pine, ridge, layout, ph, phb, art
+#import "alder.typ": pal, heading-font, body-font, cond, pine, ridge, layout, ph, art
 
 // The deck's template, as a dictionary: slide size, master background,
 // and each layout's placeholders (frame, size, colour, font).
@@ -961,9 +985,6 @@ or, as here, a Typst dictionary with the slide size, a solid background and each
 ])
 #ph("title", frames.title, text(..cond, size: 38pt, weight: "bold", fill: pal.charcoal)[ROASTERY HIGHLIGHTS])
 #ph("body", frames.body, {
-  // Write the bullets' own indents: a dictionary template's body
-  // placeholder has a list style with no indents or bullets.
-  phb("as", 0)
   set text(size: 19pt)
   [
     - Roasted 18.4 tonnes of green coffee, our most in any quarter
@@ -975,13 +996,15 @@ or, as here, a Typst dictionary with the slide size, a solid background and each
 
 ![A two-slide deck on a dictionary template, exported to PDF and PowerPoint](images/template.png)
 
-In the PowerPoint file, the title, subtitle and bullets sit in the layout's placeholders. The shapes outside the placeholders stay ordinary shapes. The hidden `pptx:phb:as=0` label in the body tells the export to write the list's own bullets and indents rather than use the template's list style. Other switches for a placeholder: `pptx:phb:af=0` turns off shrink-text-on-overflow, `pptx:phb:pg=0` keeps a table on one slide, and `pptx:phb:rps=<n>` puts `n` body rows on each slide (the header rows repeat on top).
+In the PowerPoint file, the title, subtitle and bullets sit in the layout's placeholders. The shapes outside the placeholders stay ordinary shapes. The bullets keep Typst's markers and hanging indent, since this template's body placeholder draws no bullets of its own. Switches for a placeholder: `pptx:phb:as=0` writes the list's own bullets and indents instead of the template's list style, `pptx:phb:af=0` turns off shrink-text-on-overflow, `pptx:phb:pg=0` keeps a table on one slide, and `pptx:phb:rps=<n>` puts `n` body rows on each slide (the header rows repeat on top).
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 
 ## Equations
 
-Inline equations come through as text in PowerPoint, in the math font you choose. This slide uses Fira Math, a sans-serif math font that sits well next to Barlow. The export notes each equation with a warning that it's set as plain text ("equation exported as plain glyphs, without typst's math layout").
+Equations come through as real PowerPoint equations, so they can be edited in PowerPoint's equation editor. Display equations (with spaces inside the `$ ... $`) are centred on their own line; inline equations stay in the sentence. This slide uses Fira Math, a sans-serif math font that sits well next to Barlow.
+
+A few equations stay as Typst drew them, and the export warns about each one: a display equation PowerPoint's equation format can't hold becomes a picture, and an inline one keeps its plain characters (see [What it can't do](Home#what-it-cant-do-yet)). Apps that can't show PowerPoint equations show a picture of a display equation, or the text of an inline one.
 
 ```typst
 #import "alder.typ": *
@@ -1014,6 +1037,25 @@ Every cup we sell starts with a brew ratio near $1:16$.
 ```
 
 ![Equations exported to PDF and PowerPoint](images/equations.png)
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
+## Speaker notes
+
+Notes for the presenter go into each slide's PowerPoint notes, where Notes view and Presenter View show them. A note is a `metadata` value `(t: "Note", v: "...")` with the label `<pdfpc>`. That's the format the Polylux and Touying slide packages already write for their `speaker-note` function, so decks made with them get their notes with no changes. In plain Typst, add a one-line helper:
+
+```typst
+#import "alder.typ": *
+#show: deck
+
+#let note(text) = [#metadata((t: "Note", v: text)) <pdfpc>]
+
+#slide-title(kicker: "Q3 review")[From one drum to three cafés]
+
+#note("Open with the café count.\nKeep this under a minute.")
+```
+
+The note belongs to the slide (page) it's on; a page that runs over several slides has its notes on the first. Each line of the note becomes a paragraph, and several notes on one slide are joined with a blank line between them. Notes are plain text.
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 

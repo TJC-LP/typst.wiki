@@ -6,7 +6,7 @@ This page takes you from nothing to a checked PowerPoint deck in a few minutes.
 
 ### Download a release
 
-Pre-built binaries are on the [v0.15.1-fork.1 release page](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.1):
+Pre-built binaries are on the [v0.15.1-fork.2 release page](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.2):
 
 | File | For |
 |---|---|
@@ -16,7 +16,7 @@ Pre-built binaries are on the [v0.15.1-fork.1 release page](https://github.com/T
 There's no pre-built binary for Windows, Intel Macs or Arm Linux. Each archive holds the `typst` binary plus LICENSE and NOTICE, and `sha256sums.txt` on the release page has their checksums. On a Mac:
 
 ```sh
-curl -LO https://github.com/TJC-LP/typst/releases/download/v0.15.1-fork.1/typst-macos-aarch64.tar.gz
+curl -LO https://github.com/TJC-LP/typst/releases/download/v0.15.1-fork.2/typst-macos-aarch64.tar.gz
 tar -xzf typst-macos-aarch64.tar.gz
 ./typst pptx --help
 ```
@@ -28,7 +28,7 @@ On Linux, use `typst-linux-x86_64.tar.gz` instead. Then copy `typst` somewhere o
 You need [Rust](https://rustup.rs) 1.92 or newer and Git. On Linux you also need pkg-config and the OpenSSL development package (for example `libssl-dev` on Debian or Ubuntu). Or add `--features vendor-openssl` to the build command, which builds OpenSSL from source (this needs Perl, make and a C compiler).
 
 ```sh
-git clone --branch v0.15.1-fork.1 https://github.com/TJC-LP/typst.git
+git clone --branch v0.15.1-fork.2 https://github.com/TJC-LP/typst.git
 cd typst
 cargo build --release -p typst-cli
 ```
@@ -36,7 +36,7 @@ cargo build --release -p typst-cli
 The build takes a few minutes. The CLI ends up at `target/release/typst`. Copy it somewhere on your `PATH`, or run it from there. Or let Cargo fetch, build and install it in one step (it lands in `~/.cargo/bin`):
 
 ```sh
-cargo install --locked --git https://github.com/TJC-LP/typst --tag v0.15.1-fork.1 typst-cli
+cargo install --locked --git https://github.com/TJC-LP/typst --tag v0.15.1-fork.2 typst-cli
 ```
 
 Check that you have the fork:
