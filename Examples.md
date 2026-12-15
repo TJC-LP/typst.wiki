@@ -2,7 +2,7 @@
 
 A tour of what the PowerPoint export can do, using slides from the quarterly review of **Alder & Anvil Coffee Roasters**, a small roaster we made up. Each example has a short note, the Typst source, and the same file exported two ways: **PDF** on the left, **PowerPoint** on the right. Every slide example passes `typst pptx verify` with no errors and no warnings; the one exception is the deliberate price-list mistake under [The verify report](#the-verify-report).
 
-> The PowerPoint panels were rendered with LibreOffice (`soffice --headless --convert-to pdf`), so spacing can differ slightly from what PowerPoint itself shows. The decks use the free [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) and [Fira Math](https://github.com/firamath/firamath) fonts (SIL Open Font License); install them to open the decks as shown. The `assets/` files these examples use (the template, pictures and logo) aren't published, so swap in your own.
+> The PowerPoint panels were rendered with LibreOffice (`soffice --headless --convert-to pdf`), so spacing can differ slightly from what PowerPoint itself shows. The decks use the free [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) and [Fira Math](https://github.com/firamath/firamath) fonts (SIL Open Font License); install them to open the decks as shown. Fira Math only sets the PDF's equations: PowerPoint's equations use Cambria Math, which comes with Microsoft Office. The `assets/` files these examples use (the template, pictures and logo) aren't published, so swap in your own.
 
 ## More features
 
@@ -134,12 +134,58 @@ A link to a label, a location or a page jumps to the slide its target is on. A p
 <summary><b>Dashed and dotted lines</b>, on shapes, lines and table borders</summary>
 
 ```typst
-#line(length: 260pt, stroke: (paint: rgb("#1F4E79"), thickness: 2pt, dash: "dashed"))
-#line(length: 260pt, stroke: (paint: rgb("#548235"), thickness: 4pt, cap: "round", dash: (0pt, 8pt)))
-#rect(width: 160pt, height: 90pt, stroke: (paint: rgb("#C55A11"), thickness: 2pt, dash: "dotted"))
+#import "alder.typ": *
+#show: deck
+
+#slide-title(kicker: "Shapes")[Dashed and dotted lines]
+
+#let label(body) = text(..cond, size: 15pt, weight: "bold", fill: pal.forest, upper(body))
+
+#grid(
+  columns: (300pt, 1fr),
+  column-gutter: 48pt,
+  row-gutter: 0pt,
+  [
+    #v(14pt)
+    #label[Dashed, 2 pt]
+    #v(2pt)
+    #line(length: 260pt, stroke: (paint: rgb("#1F4E79"), thickness: 2pt, dash: "dashed"))
+    #v(26pt)
+    #label[Round dots, 4 pt]
+    #v(4pt)
+    #line(length: 260pt, stroke: (paint: rgb("#548235"), thickness: 4pt, cap: "round", dash: (0pt, 8pt)))
+    #v(26pt)
+    #label[Dotted outline]
+    #v(4pt)
+    #rect(width: 160pt, height: 90pt, stroke: (paint: rgb("#C55A11"), thickness: 2pt, dash: "dotted"))
+  ],
+  [
+    #v(14pt)
+    #label[Dashed table borders]
+    #v(4pt)
+    #set text(size: 16pt)
+    #table(
+      columns: (1fr, auto, auto),
+      inset: (x: 12pt, y: 9pt),
+      stroke: (x, y) => (
+        bottom: if y == 0 { 1.5pt + pal.forest } else { (paint: pal.steel, thickness: 1pt, dash: "dashed") },
+      ),
+      align: (left, right, right),
+      table.header[*Café*][*Cups*][*Beans (kg)*],
+      [Mill Street], [1,240], [86],
+      [Harbour Road], [980], [71],
+      [Station Square], [1,510], [104],
+      [Total], [3,730], [261],
+    )
+  ],
+)
+
+#mark
 ```
 
-Typst's named patterns and your own `(dash, gap, ...)` lengths both carry over, with the line's cap, so round-capped dashes of no length draw dots.
+![Dashed and dotted lines and dashed table borders, exported to PDF and PowerPoint](images/dashed-lines.png)
+
+Typst's named patterns and your own `(dash, gap, ...)` lengths both carry over, with the line's cap.
 
 </details>
 
@@ -1002,7 +1048,7 @@ In the PowerPoint file, the title, subtitle and bullets sit in the layout's plac
 
 ## Equations
 
-Equations come through as real PowerPoint equations, so they can be edited in PowerPoint's equation editor. Display equations (with spaces inside the `$ ... $`) are centred on their own line; inline equations stay in the sentence. This slide uses Fira Math, a sans-serif math font that sits well next to Barlow.
+Equations come through as real PowerPoint equations, so they can be edited in PowerPoint's equation editor. Display equations (with spaces inside the `$ ... $`) are centred on their own line; inline equations stay in the sentence. In the PDF, this slide sets its equations in Fira Math, a sans-serif math font that sits well next to Barlow; PowerPoint sets them in its own math font, Cambria Math.
 
 A few equations stay as Typst drew them, and the export warns about each one: a display equation PowerPoint's equation format can't hold becomes a picture, and an inline one keeps its plain characters (see [What it can't do](Home#what-it-cant-do-yet)). Apps that can't show PowerPoint equations show a picture of a display equation, or the text of an inline one.
 
@@ -1013,7 +1059,8 @@ A few equations stay as Typst drew them, and the export warns about each one: a 
 #slide-title(kicker: "Math")[The numbers behind a good cup]
 
 #set text(size: 20pt)
-// A sans-serif math font that matches Barlow; the deck names it too.
+// A sans-serif math font that matches Barlow, for the PDF; the deck's
+// equations use PowerPoint's Cambria Math.
 #show math.equation: set text(font: "Fira Math")
 Every cup we sell starts with a brew ratio near $1:16$.
 
@@ -1052,8 +1099,45 @@ Notes for the presenter go into each slide's PowerPoint notes, where Notes view 
 
 #slide-title(kicker: "Q3 review")[From one drum to three cafés]
 
+#grid(
+  columns: (480pt, 1fr),
+  column-gutter: 40pt,
+  [
+    We started in a borrowed garage with a 5 kg drum roaster.
+
+    Now we roast six days a week and run three cafés.
+
+    Every batch is still cupped before it leaves the floor.
+
+    #v(4pt)
+    This quarter in short:
+    - Wholesale grew to 41 accounts, up from 29
+    - The new 15 kg roaster cut our batch queue by half
+    - Our Saturday cupping class sold out every week
+  ],
+  box(width: 328pt, height: 300pt)[
+    #place(rect(width: 328pt, height: 270pt, fill: pal.panel))
+    #grid-lines(0pt, 0pt, 328pt, 264pt)
+    #ridge(0pt, 264pt, 328pt, (
+      (34pt, 120pt, pal.moss-deep), (82pt, 196pt, pal.forest), (132pt, 140pt, pal.pine),
+      (178pt, 170pt, pal.forest), (224pt, 104pt, pal.moss-deep), (264pt, 150pt, pal.pine),
+      (300pt, 84pt, pal.moss),
+    ))
+    #place(dx: 228pt, dy: 0pt, box(width: 100pt, height: 92pt, fill: pal.charcoal, inset: 12pt)[
+      #set text(..cond, fill: pal.paper)
+      #text(size: 44pt, weight: "bold")[3]
+      #v(-36pt)
+      #text(size: 15pt, weight: "bold")[CAFÉS]
+    ])
+  ],
+)
+
 #note("Open with the café count.\nKeep this under a minute.")
+
+#mark
 ```
+
+![A slide with speaker notes, exported to PDF and shown as a PowerPoint notes page](images/speaker-notes.png)
 
 The note belongs to the slide (page) it's on; a page that runs over several slides has its notes on the first. Each line of the note becomes a paragraph, and several notes on one slide are joined with a blank line between them. Notes are plain text.
 

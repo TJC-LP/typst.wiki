@@ -33,6 +33,8 @@ cd typst
 cargo build --release -p typst-cli
 ```
 
+To try the newest unreleased changes, use `--branch develop` instead. It can change between releases.
+
 The build takes a few minutes. The CLI ends up at `target/release/typst`. Copy it somewhere on your `PATH`, or run it from there. Or let Cargo fetch, build and install it in one step (it lands in `~/.cargo/bin`):
 
 ```sh

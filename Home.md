@@ -4,7 +4,7 @@ This fork of [Typst](https://github.com/typst/typst) (based on the Typst 0.15.1 
 
 ![Three slides exported to PowerPoint from Typst](images/hero.png)
 
-This is an unofficial fork, not made or supported by the Typst team. Download it from the [v0.15.1-fork.2 release](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.2) (Linux x86_64 and Apple silicon Macs), or find the code on the [`release/v0.15.1-fork.2` branch](https://github.com/TJC-LP/typst/tree/release/v0.15.1-fork.2). [Getting started](Getting-started) has the steps.
+This is an unofficial fork, not made or supported by the Typst team. Download it from the [v0.15.1-fork.2 release](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.2) (Linux x86_64 and Apple silicon Macs), or find the code on the [`develop` branch](https://github.com/TJC-LP/typst/tree/develop), the fork's main line, which always has the latest release. [Getting started](Getting-started) has the steps.
 
 New in v0.15.1-fork.2: native PowerPoint equations, speaker notes, dashed and dotted lines, links that jump to another slide, bullets kept in template placeholders, and charts that follow their settings on every chart kind.
 
