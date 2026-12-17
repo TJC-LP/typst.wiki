@@ -6,7 +6,7 @@ This page takes you from nothing to a checked PowerPoint deck in a few minutes.
 
 ### Download a release
 
-Pre-built binaries are on the [v0.15.1-fork.2 release page](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.2):
+Pre-built binaries are on the [v0.15.1-fork.3 release page](https://github.com/TJC-LP/typst/releases/tag/v0.15.1-fork.3):
 
 | File | For |
 |---|---|
@@ -16,7 +16,7 @@ Pre-built binaries are on the [v0.15.1-fork.2 release page](https://github.com/T
 There's no pre-built binary for Windows, Intel Macs or Arm Linux. Each archive holds the `typst` binary plus LICENSE and NOTICE, and `sha256sums.txt` on the release page has their checksums. On a Mac:
 
 ```sh
-curl -LO https://github.com/TJC-LP/typst/releases/download/v0.15.1-fork.2/typst-macos-aarch64.tar.gz
+curl -LO https://github.com/TJC-LP/typst/releases/download/v0.15.1-fork.3/typst-macos-aarch64.tar.gz
 tar -xzf typst-macos-aarch64.tar.gz
 ./typst pptx --help
 ```
@@ -28,7 +28,7 @@ On Linux, use `typst-linux-x86_64.tar.gz` instead. Then copy `typst` somewhere o
 You need [Rust](https://rustup.rs) 1.92 or newer and Git. On Linux you also need pkg-config and the OpenSSL development package (for example `libssl-dev` on Debian or Ubuntu). Or add `--features vendor-openssl` to the build command, which builds OpenSSL from source (this needs Perl, make and a C compiler).
 
 ```sh
-git clone --branch v0.15.1-fork.2 https://github.com/TJC-LP/typst.git
+git clone --branch v0.15.1-fork.3 https://github.com/TJC-LP/typst.git
 cd typst
 cargo build --release -p typst-cli
 ```
@@ -38,7 +38,7 @@ To try the newest unreleased changes, use `--branch develop` instead. It can cha
 The build takes a few minutes. The CLI ends up at `target/release/typst`. Copy it somewhere on your `PATH`, or run it from there. Or let Cargo fetch, build and install it in one step (it lands in `~/.cargo/bin`):
 
 ```sh
-cargo install --locked --git https://github.com/TJC-LP/typst --tag v0.15.1-fork.2 typst-cli
+cargo install --locked --git https://github.com/TJC-LP/typst --tag v0.15.1-fork.3 typst-cli
 ```
 
 Check that you have the fork:
@@ -104,7 +104,7 @@ typst pptx export hello.typ --verify
 | 2 | The export finished, but text was lost or the deck is broken (a verify error) |
 | 3 | Compile or export warnings were recorded and you passed `--strict-warnings` (unknown-font warnings and verify warnings don't count) |
 
-Other options: `-o FILE` sets the output path, `--report FILE` writes the check results as JSON, and `--ppi N` sets the resolution of anything drawn as a picture (default 192). The usual Typst options (`--root`, `--input`, `--font-path` and so on) work too.
+Other options: `-o FILE` sets the output path, `--pages 2-3` exports only those pages (`typst compile` takes it too, and `typst pptx verify --pages` checks such a deck), `--report FILE` writes the check results as JSON, and `--ppi N` sets the resolution of anything drawn as a picture (default 192). The usual Typst options (`--root`, `--input`, `--font-path` and so on) work too.
 
 <p align="right"><sub><a href="#getting-started">↑ Back to top</a></sub></p>
 

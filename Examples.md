@@ -2,7 +2,7 @@
 
 A tour of what the PowerPoint export can do, using slides from the quarterly review of **Alder & Anvil Coffee Roasters**, a small roaster we made up. Each example has a short note, the Typst source, and the same file exported two ways: **PDF** on the left, **PowerPoint** on the right. Every slide example passes `typst pptx verify` with no errors and no warnings; the one exception is the deliberate price-list mistake under [The verify report](#the-verify-report).
 
-> The PowerPoint panels were rendered with LibreOffice (`soffice --headless --convert-to pdf`), so spacing can differ slightly from what PowerPoint itself shows. The decks use the free [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) and [Fira Math](https://github.com/firamath/firamath) fonts (SIL Open Font License); install them to open the decks as shown. Fira Math only sets the PDF's equations: PowerPoint's equations use Cambria Math, which comes with Microsoft Office. The `assets/` files these examples use (the template, pictures and logo) aren't published, so swap in your own.
+> Most PowerPoint panels were rendered with LibreOffice (`soffice --headless --convert-to pdf`), so spacing can differ slightly from what PowerPoint itself shows. The panels for both equation examples, both line examples, see-through and turned shapes, and tables with gaps are screenshots of PowerPoint itself. The decks use the free [Barlow](https://fonts.google.com/specimen/Barlow), [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) and [Fira Math](https://github.com/firamath/firamath) fonts (SIL Open Font License); install them to open the decks as shown. Fira Math only sets the PDF's equations: PowerPoint's equations use Cambria Math, which comes with Microsoft Office. The `assets/` files these examples use (the template, pictures and logo) aren't published, so swap in your own.
 
 ## More features
 
@@ -126,7 +126,7 @@ Order online at #link("https://example.com")[example.com]
 #link(<agenda>)[Back to the agenda]
 ```
 
-A link to a label, a location or a page jumps to the slide its target is on. A page that runs over several slides is linked at its first slide.
+A link to a label, a location or a page jumps to the slide its target is on. A page that runs over several slides is linked at its first slide. Table of contents entries and `@` references jump too: see [Agenda and references](#agenda-and-references).
 
 </details>
 
@@ -185,7 +185,7 @@ A link to a label, a location or a page jumps to the slide its target is on. A p
 
 ![Dashed and dotted lines and dashed table borders, exported to PDF and PowerPoint](images/dashed-lines.png)
 
-Typst's named patterns and your own `(dash, gap, ...)` lengths both carry over, with the line's cap.
+Typst's named patterns and your own `(dash, gap, ...)` lengths both carry over, with the line's cap. See also [Dots, caps and direction](#dots-caps-and-direction).
 
 </details>
 
@@ -699,6 +699,93 @@ For a single right-aligned line in a padded box, put a full-width box around it 
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 
+## Dots, caps and direction
+
+Round dots come out as round dots, and dashes and gaps keep the lengths they have in Typst, with round, square or flat caps. A line drawn backwards (right to left, bottom to top, or up a slope) starts its pattern at the same end as in Typst, so the two lines on the right end differently, just as in the PDF.
+
+```typst
+#import "alder.typ": *
+#show: deck
+
+#slide-title(kicker: "Shapes")[Dots, caps and direction]
+
+#let label(body) = text(..cond, size: 15pt, weight: "bold", fill: pal.forest, upper(body))
+#let sample(name, body) = [#label(name) #v(2pt) #body #v(30pt)]
+
+// A long dash, a short one: easy to see which end a line starts at.
+#let pattern = (paint: pal.walnut, thickness: 3pt, dash: (18pt, 5pt, 4pt, 5pt))
+
+#grid(
+  columns: (1fr, 1fr),
+  column-gutter: 48pt,
+  [
+    #v(14pt)
+    #sample[Round dots, 4 pt][#line(length: 300pt, stroke: (paint: pal.moss-deep, thickness: 4pt, cap: "round", dash: (0pt, 8pt)))]
+    #sample[Round dashes, 3 pt][#line(length: 300pt, stroke: (paint: pal.forest, thickness: 3pt, cap: "round", dash: (10pt, 8pt)))]
+    #sample[Square dashes, 3 pt][#line(length: 300pt, stroke: (paint: rgb("#1F4E79"), thickness: 3pt, cap: "square", dash: (10pt, 8pt)))]
+  ],
+  [
+    #v(14pt)
+    #sample[Left to right][#line(length: 300pt, stroke: pattern)]
+    #sample[Right to left][#line(start: (300pt, 0pt), end: (0pt, 0pt), stroke: pattern)]
+    #sample[Dash and dot, round caps][#line(length: 300pt, stroke: (paint: pal.steel, thickness: 3pt, cap: "round", dash: (14pt, 7pt, 0pt, 7pt)))]
+  ],
+)
+
+#mark
+```
+
+![Round dots, capped dashes and lines drawn both ways, exported to PDF and PowerPoint](images/dots-direction.png)
+
+Where the caps close every gap (round dots no farther apart than they are wide, or `"dotted"` with round caps), the line is drawn solid, as Typst draws it.
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
+## See-through and turned
+
+See-through colours (`transparentize`, or an `rgb` with an alpha) keep their transparency on fills, lines, text, table cells and cell borders, and stay native shapes and text. Rotated shapes, pictures and text boxes come out as PowerPoint objects turned to the same angle, so they can still be edited and turned further.
+
+```typst
+#import "alder.typ": *
+#show: deck
+
+#slide-title(kicker: "Shapes")[See-through and turned]
+
+#box(width: 100%, height: 300pt)[
+  // See-through fills: where the circles overlap, the colours mix.
+  #place(dx: 0pt, dy: 0pt, circle(radius: 78pt, fill: pal.forest.transparentize(35%)))
+  #place(dx: 104pt, dy: 0pt, circle(radius: 78pt, fill: pal.moss.transparentize(35%)))
+  #place(dx: 52pt, dy: 88pt, circle(radius: 78pt, fill: pal.walnut.transparentize(35%)))
+  #place(dx: 0pt, dy: 262pt, text(fill: pal.charcoal.transparentize(50%), size: 20pt)[Faint, see-through text])
+
+  // Turned shapes, a turned picture and a turned text box.
+  #place(dx: 400pt, dy: 6pt, rotate(-6deg, image("assets/pines.png", width: 200pt)))
+  #place(dx: 650pt, dy: 10pt, rotate(12deg, box(
+    stroke: 3pt + rgb("#B03A2E").transparentize(15%),
+    radius: 4pt,
+    inset: (x: 14pt, y: 8pt),
+    text(..cond, size: 30pt, weight: "bold", fill: rgb("#B03A2E").transparentize(15%))[SOLD OUT],
+  )))
+  #place(dx: 470pt, dy: 176pt, rotate(4deg, block(
+    width: 340pt,
+    fill: pal.paper,
+    stroke: 1pt + pal.rule,
+    inset: 16pt,
+  )[
+    #text(..cond, size: 15pt, weight: "bold", fill: pal.forest)[SATURDAY CUPPING CLASS] \
+    Six seats, three coffees, one hour. Book at the counter.
+  ]))
+]
+
+#mark
+```
+
+![See-through circles and text, and a turned picture, stamp and card, exported to PDF and PowerPoint](images/see-through-turned.png)
+
+A skew, a mirror image, or a rotation inside a table cell stays as Typst drew it, and the export warns.
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
 ## Tables with merged cells
 
 A Typst `table` becomes a PowerPoint table: column widths, fills, borders and alignment carry over, and cells that span columns or rows (`table.cell(colspan: ..)`, `rowspan: ..`) become merged cells. A table with a `table.header` has PowerPoint's Header Row option turned on. Click into any cell in PowerPoint and type.
@@ -784,6 +871,45 @@ When a table is too long for one page, Typst breaks it and repeats the header. E
 ```
 
 ![A long table split across two slides, in PDF and PowerPoint](images/long-table.png)
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
+## Tables with gaps
+
+A table with gaps between its cells (`gutter`, `column-gutter` or `row-gutter`) stays one PowerPoint table. Each gap becomes a thin empty column or row with no fill and no lines, and a merged cell spans the gaps it covers. Pictures and shapes in cells sit on top of the table, where Typst put them, so the table itself stays editable.
+
+```typst
+#import "alder.typ": *
+#show: deck
+
+#slide-title(kicker: "Tables")[Cafés at a glance]
+
+#let head(body) = text(..cond, size: 15pt, weight: "bold", fill: pal.paper, upper(body))
+// A bar for the week's cups: a shape on its own in a cell.
+#let bar(cups) = rect(width: cups * 0.1pt, height: 14pt, fill: pal.moss)
+
+#set text(size: 16pt)
+#table(
+  columns: (120pt, 1fr, 90pt, 170pt, 110pt),
+  column-gutter: 10pt,
+  row-gutter: 6pt,
+  inset: (x: 12pt, y: 8pt),
+  align: (center + horizon, left + horizon, right + horizon, left + horizon, right + horizon),
+  fill: (x, y) => if y == 0 { pal.forest } else { pal.paper },
+  stroke: none,
+  table.header[][#head[Café]][#head[Cups]][][#head[Beans (kg)]],
+  image("assets/mill-street.png", height: 52pt), [Mill Street], [1,240], bar(1240), [86],
+  image("assets/harbour-road.png", height: 52pt), [Harbour Road], [980], bar(980), [71],
+  image("assets/station-square.png", height: 52pt), [Station Square], [1,510], bar(1510), [104],
+  table.cell(colspan: 2, align: left + horizon)[*All three cafés*], [*3,730*], [], [*261*],
+)
+
+#mark
+```
+
+![A table with gaps, pictures and bars in its cells, exported to PDF and PowerPoint](images/gap-table.png)
+
+A gap row stays on the slide of the row above it when a table runs over several slides. A few tables are still drawn as shapes and text boxes, with a warning saying why (see [What it can't do](Home#what-it-cant-do-yet)). Keep a picture or shape in a cell of its own, as the bars here are, rather than next to text.
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 
@@ -1087,6 +1213,40 @@ Every cup we sell starts with a brew ratio near $1:16$.
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 
+## Spacing and links in equations
+
+Operators next to words or units (`=`, `×`, `−` and the rest) keep the spaces Typst gives them, also inside fractions, roots and matrices, and so does a sign after an operator. A link on an equation, or on part of one, keeps the equation as a PowerPoint equation: a clear click area over the linked part goes where the link goes.
+
+```typst
+#import "alder.typ": *
+#show: deck
+
+#slide-title(kicker: "Math")[Spacing and links in equations]
+
+#set text(size: 22pt)
+// A sans-serif math font that matches Barlow, for the PDF; the deck's
+// equations use PowerPoint's Cambria Math.
+#show math.equation: set text(font: "Fira Math")
+
+Operators beside words keep their spaces: Dose $= 18 "g"$, water $= 16 times "dose"$.
+
+$ "Yield" = ("TDS" times "beverage") / "dose" $
+
+A sign after an operator keeps its space too: $"margin" = -"cost" + "price"$.
+
+Tap the ratio to open the brew guide: #link("https://example.com/brew-guide")[$1:16$].
+
+$ "Strength" = #link("https://example.com/tds")[$"TDS"$] times 100% $
+
+#mark
+```
+
+![Spaced operators and linked equations, exported to PDF and PowerPoint](images/math-spacing-links.png)
+
+The links work in Slide Show, where the pointer turns into a hand over the linked part. A link to the slide it's on is left off. A display equation that Typst breaks across pages shows each page's rows on its own slide, as a picture.
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
 ## Speaker notes
 
 Notes for the presenter go into each slide's PowerPoint notes, where Notes view and Presenter View show them. A note is a `metadata` value `(t: "Note", v: "...")` with the label `<pdfpc>`. That's the format the Polylux and Touying slide packages already write for their `speaker-note` function, so decks made with them get their notes with no changes. In plain Typst, add a one-line helper:
@@ -1140,6 +1300,82 @@ Notes for the presenter go into each slide's PowerPoint notes, where Notes view 
 ![A slide with speaker notes, exported to PDF and shown as a PowerPoint notes page](images/speaker-notes.png)
 
 The note belongs to the slide (page) it's on; a page that runs over several slides has its notes on the first. Each line of the note becomes a paragraph, and several notes on one slide are joined with a blank line between them. Notes are plain text.
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
+## Agenda and references
+
+A table of contents (`outline`) and `@` references jump to the slide their target is on, like any other link inside the document. An equation in a heading stays a PowerPoint equation in the outline, and the text around it keeps the jump. A reference to something on its own slide keeps its text, without a jump.
+
+```typst
+#import "alder.typ": *
+#show: deck
+
+// Each heading starts a slide and becomes its title.
+#set heading(numbering: "1.")
+#show heading: it => slide-title(kicker: [Section #counter(heading).display("1")], it.body)
+// The agenda lists the sections without page numbers.
+#show outline.entry: it => link(it.element.location(), text(size: 24pt, it.indented(it.prefix(), it.body())))
+#set outline(indent: 0pt)
+
+#slide-title(kicker: "Q3 review")[Agenda]
+#outline(title: none, depth: 1)
+#mark
+
+#pagebreak()
+
+= Roasting <roasting>
+
+The new 15 kg roaster cut our batch queue by half. What that did for the
+cafés is in @cafes.
+#mark
+
+#pagebreak()
+
+= Cafés <cafes>
+
+Three cafés now, up from one. Their beans come from the roastery: see
+@roasting.
+#mark
+
+#pagebreak()
+
+= Next quarter <next>
+
+A fourth café, if @cafes keeps growing.
+#mark
+```
+
+This makes four slides: the agenda and one slide per section. In Slide Show, click an agenda entry or a "Section 2" reference to jump to that slide.
+
+The agenda leaves out page numbers and dot leaders: in PowerPoint an entry's page number would follow its title instead of sitting at the right edge. Typst's default outline still jumps; only the looks differ.
+
+<p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
+
+## Exporting some pages
+
+`--pages` exports only the pages you pick, as with PDF: page numbers and ranges, separated by commas (`2,4-5`, or `3-` for page 3 to the end). It works with `typst compile`, and with `typst pptx export`, which then checks only those pages' text. Using the agenda above:
+
+```sh
+typst pptx export agenda.typ --pages 1,3 --verify
+```
+
+The deck has two slides: the agenda and "Cafés". Links to pages that weren't exported keep their text but lose the jump, and the export says so:
+
+```text
+warning: PowerPoint export, slides 1 and 2: link left off; the text stays (3 times)
+ = hint: slide 1: "1." links to page 2, which isn't exported; the deck keeps the text without the link
+ = hint: slide 1: "3." links to page 4, which isn't exported; the deck keeps the text without the link
+ = hint: slide 2: "Section\u{a0}1" links to page 2, which isn't exported; the deck keeps the text without the link
+```
+
+To check a deck made with `--pages` later, pass the same pages to `typst pptx verify`:
+
+```sh
+typst pptx verify agenda.typ agenda.pptx --pages 1,3
+```
+
+A selection that picks no page is an error.
 
 <p align="right"><sub><a href="#examples">↑ Back to top</a></sub></p>
 
